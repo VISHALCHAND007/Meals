@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+import 'package:meals/model/meal_model.dart';
+import 'package:meals/widgets/meal_item.dart';
+import 'package:meals/widgets/no_meal_found.dart';
+
+class MealsScreen extends StatelessWidget {
+  const MealsScreen({super.key, required this.title, required this.meals});
+
+  final String title;
+  final List<MealModel> meals;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: meals.isEmpty
+          ? const NoMealFound()
+          : ListView.builder(
+              itemCount: meals.length,
+              itemBuilder: (ctx, ind) => MealItem(meal: meals[ind]),
+            ),
+    );
+  }
+}

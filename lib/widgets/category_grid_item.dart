@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:meals/data/dummy_data.dart';
 import 'package:meals/model/category_model.dart';
+import 'package:meals/screens/meals_screen.dart';
 
 class CategoryGridItem extends StatelessWidget {
   const CategoryGridItem({super.key, required this.categoryModel});
@@ -14,16 +16,28 @@ class CategoryGridItem extends StatelessWidget {
     void showSnackBar() {
       scafoldMessenger.hideCurrentSnackBar();
       scafoldMessenger.showSnackBar(
-        const SnackBar(
-          content: Text('Tapped'),
-          duration: Duration(seconds: 4),
+        SnackBar(
+          content: Text(categoryModel.title),
+          duration: const Duration(seconds: 4),
           showCloseIcon: true,
         ),
       );
     }
 
     return InkWell(
-      onTap: showSnackBar,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MealsScreen(
+            title: categoryModel.title,
+            meals: dummyMeals
+                .where((meal) => meal.categories.contains(categoryModel.id))
+                .toList(),
+          ),
+        ),
+      ),
+      splashColor: theme.primaryColor,
+      borderRadius: .circular(16),
       child: Container(
         padding: const .all(16),
         decoration: BoxDecoration(
