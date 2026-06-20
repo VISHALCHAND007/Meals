@@ -9,16 +9,17 @@ class CategoryGridItem extends StatelessWidget {
   const CategoryGridItem({
     super.key,
     required this.categoryModel,
-    required this.onToggleMeal,
+    required this.onToggleMeal, required this.meals,
   });
 
   final CategoryModel categoryModel;
   final void Function(MealModel meal) onToggleMeal;
+  final List<MealModel> meals;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scafoldMessenger = ScaffoldMessenger.of(context);
+    // final scafoldMessenger = ScaffoldMessenger.of(context);
 
     // void showSnackBar() {
     //   scafoldMessenger.hideCurrentSnackBar();
@@ -38,7 +39,7 @@ class CategoryGridItem extends StatelessWidget {
           builder: (_) => MealsScreen(
             title: categoryModel.title,
             onToggleMeal: onToggleMeal,
-            meals: dummyMeals
+            meals: meals
                 .where((meal) => meal.categories.contains(categoryModel.id))
                 .toList(),
           ),
