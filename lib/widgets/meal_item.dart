@@ -5,9 +5,10 @@ import 'package:meals/widgets/meal_item_trait.dart';
 import 'package:transparent_image/transparent_image.dart';
 
 class MealItem extends StatelessWidget {
-  const MealItem({super.key, required this.meal});
+  const MealItem({super.key, required this.meal, required this.onToggleMeal});
 
   final MealModel meal;
+  final void Function(MealModel meal) onToggleMeal;
 
   String get complexityText {
     return meal.complexity.name[0].toUpperCase() +
@@ -24,7 +25,10 @@ class MealItem extends StatelessWidget {
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => MealsDetailsScreen(meal: meal)),
+        MaterialPageRoute(
+          builder: (_) =>
+              MealsDetailsScreen(onToggleMeal: onToggleMeal, meal: meal),
+        ),
       ),
       child: Card(
         margin: const .all(10),

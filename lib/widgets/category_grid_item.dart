@@ -3,26 +3,33 @@ import 'package:meals/data/dummy_data.dart';
 import 'package:meals/model/category_model.dart';
 import 'package:meals/screens/meals_screen.dart';
 
+import '../model/meal_model.dart';
+
 class CategoryGridItem extends StatelessWidget {
-  const CategoryGridItem({super.key, required this.categoryModel});
+  const CategoryGridItem({
+    super.key,
+    required this.categoryModel,
+    required this.onToggleMeal,
+  });
 
   final CategoryModel categoryModel;
+  final void Function(MealModel meal) onToggleMeal;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scafoldMessenger = ScaffoldMessenger.of(context);
 
-    void showSnackBar() {
-      scafoldMessenger.hideCurrentSnackBar();
-      scafoldMessenger.showSnackBar(
-        SnackBar(
-          content: Text(categoryModel.title),
-          duration: const Duration(seconds: 4),
-          showCloseIcon: true,
-        ),
-      );
-    }
+    // void showSnackBar() {
+    //   scafoldMessenger.hideCurrentSnackBar();
+    //   scafoldMessenger.showSnackBar(
+    //     SnackBar(
+    //       content: Text(categoryModel.title),
+    //       duration: const Duration(seconds: 4),
+    //       showCloseIcon: true,
+    //     ),
+    //   );
+    // }
 
     return InkWell(
       onTap: () => Navigator.push(
@@ -30,6 +37,7 @@ class CategoryGridItem extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => MealsScreen(
             title: categoryModel.title,
+            onToggleMeal: onToggleMeal,
             meals: dummyMeals
                 .where((meal) => meal.categories.contains(categoryModel.id))
                 .toList(),

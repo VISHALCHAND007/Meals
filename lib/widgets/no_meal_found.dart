@@ -6,10 +6,7 @@ class NoMealFound extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const .symmetric(horizontal: 20),
+    return Center(
       child: Column(
         mainAxisAlignment: .center,
         children: [
@@ -20,7 +17,7 @@ class NoMealFound extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'No meal found for the selected category',
+            'No meal found!',
             style: GoogleFonts.blackOpsOne().copyWith(
               color: Colors.white38,
               fontSize: 24,
