@@ -7,11 +7,9 @@ import '../model/meal_model.dart';
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({
     super.key,
-    required this.onToggleMeal,
     required this.meals,
   });
 
-  final void Function(MealModel meal) onToggleMeal;
   final List<MealModel> meals;
 
   @override
@@ -29,7 +27,6 @@ class CategoriesScreen extends StatelessWidget {
             (category) => CategoryGridItem(
               meals: meals,
               categoryModel: category,
-              onToggleMeal: onToggleMeal,
             ),
           )
           .toList(),

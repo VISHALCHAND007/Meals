@@ -1,29 +1,47 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meals/providers/favourite_provider.dart';
 import 'package:transparent_image/transparent_image.dart';
 
 import '../model/meal_model.dart';
 
-class MealsDetailsScreen extends StatelessWidget {
-  const MealsDetailsScreen({
-    super.key,
-    required this.meal,
-    required this.onToggleMeal,
-  });
+class MealsDetailsScreen extends ConsumerWidget {
+  const MealsDetailsScreen({super.key, required this.meal});
 
   final MealModel meal;
-  final void Function(MealModel meal) onToggleMeal;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+
+    void onToggleMeal() {
+      final wasAdded = ref
+          .read(favouriteMealsProvider.notifier)
+          .toggleFavouriteMeal(meal);
+
+      final scaffoldMessenger = ScaffoldMessenger.of(context);
+      scaffoldMessenger.hideCurrentSnackBar();
+
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(wasAdded ? 'Meal was added' : 'Meal was removed'),
+          showCloseIcon: true,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
+
+    final isFavourite = ref
+          .watch(favouriteMealsProvider).contains(meal);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(meal.title),
         actions: [
           IconButton(
-            onPressed: () => onToggleMeal(meal),
-            icon: const Icon(Icons.star_outline),
+            onPressed: onToggleMeal,
+            icon: Icon(isFavourite ? Icons.star : Icons.star_outline_outlined),
           ),
         ],
       ),

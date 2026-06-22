@@ -1,110 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum Filters { isGlutenFree, isLactoseFree, isVegetarian, isVegan }
+import '../providers/filters_provider.dart';
 
-class FilterScreen extends StatefulWidget {
-  const FilterScreen({super.key, required this.selectedFilters});
-
-  final Map<Filters, bool> selectedFilters;
-
-  @override
-  State<FilterScreen> createState() => _FilterScreenState();
-}
-
-class _FilterScreenState extends State<FilterScreen> {
-  var isGlutenFree = false;
-  var isVegan = false;
-  var isVegetarian = false;
-  var isLactoseFree = false;
+class FilterScreen extends ConsumerWidget {
+  const FilterScreen({super.key});
 
   @override
-  void initState() {
-    super.initState();
-    isGlutenFree = widget.selectedFilters[Filters.isGlutenFree]!;
-    isLactoseFree = widget.selectedFilters[Filters.isLactoseFree]!;
-    isVegetarian = widget.selectedFilters[Filters.isVegetarian]!;
-    isVegan = widget.selectedFilters[Filters.isVegan]!;
-  }
-
-  // PopScope(
-  // canPop: false, // 1. Prevent the system from automatically popping the route
-  // onPopInvokedWithResult: (didPop, result) {
-  // // 2. If the route was already popped (e.g., via another trigger), do nothing
-  // if (didPop) return;
-  //
-  // // 3. Manually pop the navigator with your filter payload
-  // Navigator.pop(context, {
-  // Filters.isGlutenFree: isGlutenFree,
-  // Filters.isLactoseFree: isLactoseFree,
-  // Filters.isVegetarian: isVegetarian,
-  // Filters.isVegan: isVegan,
-  // });
-  // },
-  //
-
-  @override
-  Widget build(BuildContext context) {
-    // WillPopScope(
-    //   onWillPop: () async {
-    //     Navigator.pop(context, {
-    //       Filters.isGlutenFree: isGlutenFree,
-    //       Filters.isLactoseFree: isLactoseFree,
-    //       Filters.isVegetarian: isVegetarian,
-    //       Filters.isVegan: isVegan,
-    //     });
-    //     return false;
-    //   },
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filters = ref.watch(filtersProvider);
+    final filtersNotifier = ref.watch(filtersProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Your Filters')),
-      body: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return; // triggered from somewhere else
-          //below is our manual pop mechanism
-          Navigator.pop(context, {
-            Filters.isGlutenFree: isGlutenFree,
-            Filters.isLactoseFree: isLactoseFree,
-            Filters.isVegetarian: isVegetarian,
-            Filters.isVegan: isVegan,
-          });
-        },
-        child: Column(
-          children: [
-            switchListTile(
-              title: 'Gluten Free',
-              subTitle: 'Only includes gluten-free meals.',
-              value: isGlutenFree,
-              onTap: (checked) => setState(() {
-                isGlutenFree = checked;
-              }),
-            ),
-            switchListTile(
-              title: 'Lactose Free',
-              subTitle: 'Only includes lactose-free meals.',
-              value: isLactoseFree,
-              onTap: (checked) => setState(() {
-                isLactoseFree = checked;
-              }),
-            ),
-            switchListTile(
-              title: 'Vegetarian',
-              subTitle: 'Only includes vegetarian meals.',
-              value: isVegetarian,
-              onTap: (checked) => setState(() {
-                isVegetarian = checked;
-              }),
-            ),
-            switchListTile(
-              title: 'Vegan',
-              subTitle: 'Only includes vegan meals.',
-              value: isVegan,
-              onTap: (checked) => setState(() {
-                isVegan = checked;
-              }),
-            ),
-          ],
-        ),
+      body: Column(
+        children: [
+          switchListTile(
+            title: 'Gluten Free',
+            subTitle: 'Only includes gluten-free meals.',
+            value: filters[Filters.isGlutenFree]!,
+            onTap: (checked) =>
+                filtersNotifier.setFilter(Filters.isGlutenFree, checked),
+            context: context,
+          ),
+          switchListTile(
+            title: 'Lactose Free',
+            subTitle: 'Only includes lactose-free meals.',
+            value: filters[Filters.isLactoseFree]!,
+            onTap: (checked) =>
+                filtersNotifier.setFilter(Filters.isGlutenFree, checked),
+            context: context,
+          ),
+          switchListTile(
+            title: 'Vegetarian',
+            subTitle: 'Only includes vegetarian meals.',
+            value: filters[Filters.isVegetarian]!,
+            onTap: (checked) =>
+                filtersNotifier.setFilter(Filters.isVegetarian, checked),
+            context: context,
+          ),
+          switchListTile(
+            title: 'Vegan',
+            subTitle: 'Only includes vegan meals.',
+            value: filters[Filters.isVegan]!,
+            onTap: (checked) =>
+                filtersNotifier.setFilter(Filters.isVegan, checked),
+            context: context,
+          ),
+        ],
       ),
     );
   }
@@ -114,6 +57,7 @@ class _FilterScreenState extends State<FilterScreen> {
     required String subTitle,
     required bool value,
     required void Function(bool) onTap,
+    required BuildContext context,
   }) {
     final theme = Theme.of(context);
 

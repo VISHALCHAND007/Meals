@@ -8,12 +8,10 @@ class MealsScreen extends StatelessWidget {
     super.key,
     this.title,
     required this.meals,
-    required this.onToggleMeal,
   });
 
   final String? title;
   final List<MealModel> meals;
-  final void Function(MealModel meal) onToggleMeal;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +21,7 @@ class MealsScreen extends StatelessWidget {
           : ListView.builder(
               itemCount: meals.length,
               itemBuilder: (ctx, ind) =>
-                  MealItem(meal: meals[ind], onToggleMeal: onToggleMeal),
+                  MealItem(meal: meals[ind]),
             );
     }
 
@@ -34,7 +32,7 @@ class MealsScreen extends StatelessWidget {
           : ListView.builder(
               itemCount: meals.length,
               itemBuilder: (ctx, ind) =>
-                  MealItem(meal: meals[ind], onToggleMeal: onToggleMeal),
+                  MealItem(meal: meals[ind]),
             ),
     );
   }

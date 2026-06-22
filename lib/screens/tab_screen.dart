@@ -1,94 +1,48 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:meals/data/dummy_data.dart';
-import 'package:meals/model/meal_model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meals/providers/favourite_provider.dart';
+import 'package:meals/providers/filters_provider.dart';
 import 'package:meals/screens/categories_screen.dart';
 import 'package:meals/screens/filter_screen.dart';
 import 'package:meals/screens/meals_screen.dart';
 import 'package:meals/widgets/custom_drawer.dart';
 
-final kDefaultFilters = {
-  Filters.isLactoseFree: false,
-  Filters.isGlutenFree: false,
-  Filters.isVegan: false,
-  Filters.isVegetarian: false,
-};
 
-class TabScreen extends StatefulWidget {
+
+class TabScreen extends ConsumerStatefulWidget {
   const TabScreen({super.key});
 
   @override
-  State<TabScreen> createState() => _TabScreenState();
+  ConsumerState<TabScreen> createState() => _TabScreenState();
 }
 
-class _TabScreenState extends State<TabScreen> {
+class _TabScreenState extends ConsumerState<TabScreen> {
   var _selectedTabInd = 0;
-  final List<MealModel> _favouriteMeals = [];
-  Map<Filters, bool> _filters = kDefaultFilters;
-
-  void _toggleFavouriteMeal(MealModel meal) {
-    final isPresent = _favouriteMeals.contains(meal);
-    var message = 'Meal marked as favourite';
-
-    if (isPresent) {
-      setState(() {
-        _favouriteMeals.remove(meal);
-      });
-      message = 'Meal removed from favourite';
-    } else {
-      setState(() {
-        _favouriteMeals.add(meal);
-      });
-    }
-    _showSnackBar(message);
-  }
-
-  void _showSnackBar(String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-
-    messenger.showSnackBar(
-      SnackBar(content: Text(message), showCloseIcon: true),
-    );
-  }
 
   void _setDrawerScreen(String identifier) async {
     Navigator.pop(context);
     if (identifier == 'filters') {
-      final filters = await Navigator.push<Map<Filters, bool>>(
+      await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => FilterScreen(selectedFilters: _filters),
+          builder: (_) => const FilterScreen(),
         ),
       );
-      setState(() {
-        _filters = filters ?? kDefaultFilters;
-      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final availableMeals = dummyMeals.where((meal) {
-      if (_filters[Filters.isVegan]! && !meal.isVegan) return false;
 
-      if (_filters[Filters.isLactoseFree]! && !meal.isLactoseFree) return false;
-
-      if (_filters[Filters.isGlutenFree]! && !meal.isGlutenFree) return false;
-
-      if (_filters[Filters.isVegetarian]! && !meal.isVegetarian) return false;
-
-      return true;
-    }).toList();
+    final favouriteMeals = ref.watch(favouriteMealsProvider);
+    final availableMeals = ref.watch(filteredMealsProvider);
 
     Widget activeScreen = CategoriesScreen(
       meals: availableMeals,
-      onToggleMeal: _toggleFavouriteMeal,
     );
     if (_selectedTabInd == 1) {
       activeScreen = MealsScreen(
-        onToggleMeal: _toggleFavouriteMeal,
-        meals: _favouriteMeals,
+        meals: favouriteMeals,
       );
     }
 

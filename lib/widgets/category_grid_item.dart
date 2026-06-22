@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:meals/data/dummy_data.dart';
 import 'package:meals/model/category_model.dart';
 import 'package:meals/screens/meals_screen.dart';
 
@@ -9,11 +8,10 @@ class CategoryGridItem extends StatelessWidget {
   const CategoryGridItem({
     super.key,
     required this.categoryModel,
-    required this.onToggleMeal, required this.meals,
+    required this.meals,
   });
 
   final CategoryModel categoryModel;
-  final void Function(MealModel meal) onToggleMeal;
   final List<MealModel> meals;
 
   @override
@@ -38,7 +36,6 @@ class CategoryGridItem extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => MealsScreen(
             title: categoryModel.title,
-            onToggleMeal: onToggleMeal,
             meals: meals
                 .where((meal) => meal.categories.contains(categoryModel.id))
                 .toList(),
