@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meals/providers/favourite_provider.dart';
@@ -32,8 +31,7 @@ class MealsDetailsScreen extends ConsumerWidget {
       );
     }
 
-    final isFavourite = ref
-          .watch(favouriteMealsProvider).contains(meal);
+    final isFavourite = ref.watch(favouriteMealsProvider).contains(meal);
 
     return Scaffold(
       appBar: AppBar(
@@ -41,7 +39,19 @@ class MealsDetailsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             onPressed: onToggleMeal,
-            icon: Icon(isFavourite ? Icons.star : Icons.star_outline_outlined),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                return RotationTransition(
+                  turns: Tween<double>(begin: .9, end: 1).animate(animation),
+                  child: child,
+                );
+              },
+              child: Icon(
+                key: ValueKey(isFavourite),
+                isFavourite ? Icons.star : Icons.star_outline_outlined,
+              ),
+            ),
           ),
         ],
       ),
